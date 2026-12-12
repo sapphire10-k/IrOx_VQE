@@ -3,24 +3,38 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "iridium-oxide-ase"
-version = "0.1.0"
-description = "Reproducible classical-to-quantum workflows for IrO2 surface catalysis"
+name = "oxivqe"
+version = "1.1.0.dev0"
+description = "Reproducible classical-to-quantum workflows for Iridium Oxide surface catalysis"
 readme = "README.md"
-requires-python = ">=3.9"
-license = { text = "MIT" }
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-only" }
 
 authors = [
-  { name = "Your Name" }
+  { name = "Manisha Malhotra" }
 ]
 
 dependencies = [
   "numpy",
   "scipy",
   "ase",
-  "qiskit",
-  "qiskit-aer"
 ]
 
+[project.optional-dependencies]
+# needed only for notebooks/ and the hardware stages
+quantum = [
+  "qrisp",
+  "qiskit",
+  "qiskit-aer",
+  "iqm-client[qiskit]",
+]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/sapphire10-k/IrOx_VQE"
+
 [tool.setuptools]
-packages = []
+packages = ["oxivqe"]
+
+[tool.setuptools.package-data]
+oxivqe = ["data/*.json"]

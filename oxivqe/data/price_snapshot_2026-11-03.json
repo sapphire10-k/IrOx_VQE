@@ -1,0 +1,97 @@
+{
+ "accessed": "2026-11-03",
+ "note": "Published on-demand prices read from official pages on the access date. VAT excluded. Re-read every price before relying on it.",
+ "devices": [
+  {
+   "name": "IQM Garnet",
+   "route": "Amazon Braket",
+   "needs_routing": true,
+   "two_qubit_fidelity": 0.995,
+   "fidelity_source": "https://meetiqm.com/wp-content/uploads/2025/03/IQM-Garnet-20Q-Whitepaper-2024-sm.pdf",
+   "billing": {
+    "model": "braket_task_shot",
+    "usd_per_task": 0.3,
+    "usd_per_shot": 0.00145,
+    "source": "https://aws.amazon.com/braket/pricing/"
+   }
+  },
+  {
+   "name": "IQM Emerald",
+   "route": "Amazon Braket",
+   "needs_routing": true,
+   "two_qubit_fidelity": 0.995,
+   "fidelity_source": "https://iqm.tech/?p=13583",
+   "billing": {
+    "model": "braket_task_shot",
+    "usd_per_task": 0.3,
+    "usd_per_shot": 0.0016,
+    "source": "https://aws.amazon.com/braket/pricing/"
+   }
+  },
+  {
+   "name": "Rigetti Cepheus-1-108Q",
+   "route": "Amazon Braket",
+   "needs_routing": true,
+   "two_qubit_fidelity": 0.991,
+   "fidelity_source": "https://aws.amazon.com/braket/pricing/",
+   "billing": {
+    "model": "braket_task_shot",
+    "usd_per_task": 0.3,
+    "usd_per_shot": 0.000425,
+    "source": "https://aws.amazon.com/braket/pricing/"
+   }
+  },
+  {
+   "name": "AQT IBEX-Q1",
+   "route": "Amazon Braket",
+   "needs_routing": false,
+   "two_qubit_fidelity": 0.987,
+   "fidelity_source": "https://aws.amazon.com/braket/pricing/",
+   "billing": {
+    "model": "braket_task_shot",
+    "usd_per_task": 0.3,
+    "usd_per_shot": 0.0235,
+    "source": "https://aws.amazon.com/braket/pricing/"
+   }
+  },
+  {
+   "name": "IonQ Forte",
+   "route": "Amazon Braket",
+   "needs_routing": false,
+   "two_qubit_fidelity": 0.996,
+   "fidelity_source": "https://ionq.com/quantum-systems/forte",
+   "billing": {
+    "model": "braket_task_shot",
+    "usd_per_task": 0.3,
+    "usd_per_shot": 0.08,
+    "source": "https://aws.amazon.com/braket/pricing/"
+   }
+  },
+  {
+   "name": "IBM Heron r3 (ibm_boston)",
+   "route": "IBM Pay-As-You-Go",
+   "needs_routing": true,
+   "two_qubit_fidelity": 0.997533,
+   "fidelity_source": "https://quantum.cloud.ibm.com/computers?view=table",
+   "fidelity_note": "1 minus the layered two-qubit error shown on 3 Nov 2026. Routed counts were measured on IQM's square lattice and will differ on heavy-hex.",
+   "billing": {
+    "model": "ibm_per_second",
+    "usd_per_minute": 96.0,
+    "source": "https://www.ibm.com/quantum/pricing",
+    "time_rule": "https://quantum.cloud.ibm.com/docs/en/guides/estimate-job-run-time"
+   }
+  },
+  {
+   "name": "IQM Garnet",
+   "route": "IQM Resonance",
+   "needs_routing": true,
+   "two_qubit_fidelity": 0.995,
+   "fidelity_source": "https://meetiqm.com/wp-content/uploads/2025/03/IQM-Garnet-20Q-Whitepaper-2024-sm.pdf",
+   "billing": {
+    "model": "iqm_credits",
+    "source": "https://iqm.tech/products/iqm-resonance/",
+    "note": "No price per credit is published. Measured on 30 July 2026: 1 credit per 4,096 shots for 30 to 92 routed two-qubit gates on 7 qubits."
+   }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "OxiVQE: a reproducible workflow from surface-adsorbate models to qubit Hamiltonians and hardware campaigns"
+authors:
+  - family-names: Malhotra
+    given-names: Manisha
+  - family-names: Ramarapu
+    given-names: Neil
+  - family-names: Rinaldi
+    given-names: Fabio
+license: GPL-3.0-only
+repository-code: "https://github.com/sapphire10-k/IrOx_VQE"
+doi: 10.5281/zenodo.19491027
+preferred-citation:
+  type: article
+  title: "A Reproducible Workflow for Extracting Quantum Hamiltonians from Surface-Adsorbate Models"
+  authors:
+    - family-names: Malhotra
+      given-names: Manisha
+    - family-names: Ramarapu
+      given-names: Neil
+    - family-names: Rinaldi
+      given-names: Fabio
+  year: 2026
+  url: "https://www.researchsquare.com/article/rs-9495573/v2"
+  status: preprint

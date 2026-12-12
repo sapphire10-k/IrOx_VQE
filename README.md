@@ -1,11 +1,29 @@
 [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19491027.svg)](https://zenodo.org/doi/10.5281/zenodo.19491027)
 [![CI](https://github.com/sapphire10-k/IrOx_VQE/actions/workflows/python-package-conda.yml/badge.svg)](https://github.com/sapphire10-k/IrOx_VQE/actions/workflows/python-package-conda.yml)
 
-# Iridium Oxide ASE
+# OxiVQE
 
-This repository contains an open-source, reproducible workflow for constructing, analysing,
-and reducing atomistic models of IrO₂ electrocatalyst surfaces using the Atomic Simulation
-Environment (ASE).
+OxiVQE is an open-source, reproducible workflow that takes an Iridium Oxide (IrO₂)
+electrocatalyst surface with an adsorbate to a qubit Hamiltonian, and carries with it
+the record of a real hardware campaign on that Hamiltonian: the notebook, the cost in
+credits, and the error that remained. A small planner checks whether a circuit can
+survive on a device, and what the run will cost, before any credits are spent.
+
+The classical stages build, analyse and reduce atomistic models of IrO₂ surfaces using
+the Atomic Simulation Environment (ASE).
+
+## Status
+
+| Part | State |
+|---|---|
+| Slab construction, canonical rutile (110) slab, surface-oxygen triage gate | Runs. Gate-checked |
+| Geometry relaxation | Runs, but non-periodic. Known defect, see Known gaps |
+| Cluster extraction, active space, fermionic and qubit Hamiltonian export, exact diagonalisation | Runs as GitHub Actions workflows |
+| VQE and hardware campaign | In `notebooks/`, as run on 30 July 2026. Not yet packaged as modules |
+| Campaign planner (`oxivqe/planner.py`) | First version, tested against the recorded campaigns |
+| Hematite, as the test of generality | Not started |
+
+Hardware results are in [`docs/hardware_ledger.md`](docs/hardware_ledger.md).
 
 The project is designed to support comparative surface science studies, hypothesis
 generation for operando experiments (e.g. AP-XPS / AP-XAS), and model reduction for
@@ -20,9 +38,9 @@ comparative studies.
 ## Preprint
 
 **A Reproducible Workflow for Extracting Quantum Hamiltonians from Surface-Adsorbate Models**  
-M. Malhotra, N. Ramarapu, F. Rinaldi. Under review at *Discover Quantum Science* (Springer), 2026.
+M. Malhotra, N. Ramarapu, F. Rinaldi. Preprint, 2026. The manuscript is being rewritten.
 
-Preprint DOI: <https://doi.org/10.21203/rs.3.rs-9495573/v1>  
+Preprint (version 2): <https://www.researchsquare.com/article/rs-9495573/v2>  
 Code archive DOI: <https://doi.org/10.5281/zenodo.19491027>
 
 ---
@@ -55,8 +73,11 @@ and emerging quantum algorithms in a single reproducible framework.
 │
 ├── examples/     # End-to-end example workflows
 │
-├── outputs/      # Generated structures, optimisation results,
-│                 # reduced Hamiltonians, analysis artefacts
+├── notebooks/    # VQE and hardware campaign notebook
+│
+├── oxivqe/       # Campaign planner and its dated data files
+│
+├── docs/         # Hardware ledger, integration plans
 │
 ├── tests/        # Automated validation tests
 │
@@ -85,11 +106,14 @@ Reference structures, slab definitions, and configuration files used by the work
 Self-contained example workflows demonstrating full end-to-end execution of the
 pipeline for specific surface states and adsorbates.
 
-#### `outputs/`
+#### `notebooks/`
 
-Generated structures, optimisation results, reduced Hamiltonians, and analysis artefacts.
+The Qrisp VQE notebook and the IQM Garnet campaign, with its printed results.
+See [`notebooks/README.md`](notebooks/README.md).
 
-Large generated datasets are excluded from version control where appropriate.
+#### `oxivqe/`
+
+The campaign planner. Generated structures and Hamiltonians are not stored in Git.
 
 #### `tests/`
 
@@ -259,25 +283,38 @@ Quantum ESPRESSO prior to ASE-based automation and analysis.
 
 The workflow is under active development.
 
-### `main` branch
+Versioned releases tag reproducible states. Changes are recorded in
+[`CHANGELOG.md`](CHANGELOG.md).
 
-Contains:
+---
 
-- Stable examples
-- Documentation
-- Tested reference scripts
-- Reproducible baseline workflows
+## Campaign planner
 
-### `development` branch
+```bash
+python -m oxivqe.planner --tasks 8 --shots 27136 --routed-cz 30 44 --logical-cz 24 --calibration
+```
 
-Contains:
+prints the cash cost of that workload on each device in the price snapshot, the
+fidelity ceiling for the gate count, and the measured retention of every circuit in
+the recorded campaign beside its ceiling. Prices are a dated snapshot with source
+links, not live data. The ceiling is an upper limit and never a prediction.
 
-- Full end-to-end benchmark generation pipeline
-- Active-space selection workflows
-- Hamiltonian reduction workflows
-- Experimental comparative pipelines
+---
 
-Versioned releases will be used to tag fully reproducible benchmark states.
+## Known gaps
+
+These are the open problems, stated plainly.
+
+- Relaxation ignores periodicity, so optimised structures form O-O contacts at the
+  cell edges. No structure on the canonical slab is ready for Hamiltonian extraction,
+  and the preprint Hamiltonians sit on the earlier geometry.
+- The 14-qubit Hamiltonian does not survive on current hardware. Energies exist for
+  the 7-qubit paired form only, with 186.1 mHa of error left after mitigation.
+- The VQE and hardware stages live in a notebook, not in tested modules.
+- Raw count checkpoints of the campaign are not yet in the repository.
+- The planner's routed gate counts are typed in, not computed from the device layout.
+- Zero-noise extrapolation was run once and is exploratory. It is not yet connected to Mitiq.
+- No second material. Hematite is planned.
 
 ---
 
@@ -296,7 +333,6 @@ If you use this workflow, please cite:
 }
 ```
 
-Under review at *Discover Quantum Science* (Springer).
 
 ---
 
