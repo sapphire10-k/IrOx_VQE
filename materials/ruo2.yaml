@@ -8,13 +8,13 @@ description: Rutile ruthenium dioxide, nonmagnetic metallic oxide, PBE without H
 structure:
   prototype: rutile
   spacegroup: 136
-  cellpar: [null, null, null, 90, 90, 90]   # a, a, c in Angstrom
+  cellpar: [4.4968, 4.4968, 3.1049, 90, 90, 90]
   basis:
     - {element: Ru, wyckoff: 2a, coords: [0.0, 0.0, 0.0]}
-    - {element: O,  wyckoff: 4f, coords: [null, null, 0.0]}   # u, u, 0
+    - {element: O,  wyckoff: 4f, coords: [0.3053, 0.3053, 0.0]}
   source:
-    citation: null        # Bolzan et al. 1997 (the IrO2 reference) also refines RuO2; the COD entry 1000058 gives u = 0.3053(1), take a and c from the paper
-    doi: null
+    citation: Bolzan, Fong, Kennedy and Howard, Acta Cryst. B53, 373 (1997); COD entry 1000058
+    doi: 10.1107/S0108768197001468
   note: >
     Experimental parameters for the first bulk vc-relax. The relaxed values go in the
     run's provenance JSON, not here.
