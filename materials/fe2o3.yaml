@@ -11,8 +11,8 @@ structure:
   spacegroup: 167                       # R-3c, hexagonal setting
   cellpar: [5.0346, 5.0346, 13.7473, 90, 90, 120]
   basis:
-    - {element: Fe, wyckoff: 12c, coords: [0.0, 0.0, null]}    # z_Fe from COD 9015964
-    - {element: O,  wyckoff: 18e, coords: [null, 0.0, 0.25]}   # x_O from COD 9015964
+    - {element: Fe, wyckoff: 12c, coords: [0.0, 0.0, 0.35534]}    # z_Fe from COD 9015964
+    - {element: O,  wyckoff: 18e, coords: [0, 0.0, 0.25000]}   # x_O from COD 9015964
   source:
     citation: Finger and Hazen, J. Appl. Phys. 51, 5362 (1980), ambient pressure; COD entry 9015964
     doi: 10.1063/1.327451
@@ -28,15 +28,15 @@ species:
   # which label is decided by the ordering rule below, not by this list.
   - label: Fe1
     element: Fe
-    pseudo: Fe.pbe-spn-kjpaw_psl.0.2.1.UPF          # same file for Fe1 and Fe2
+    pseudo: Fe.pbe-spn-kjpaw_psl.0.2.1.UPF
     family: SSSP Precision v1.3.0
-    type: null
+    type: PAW
     moment: 0.5
   - label: Fe2
     element: Fe
-    pseudo: null
+    pseudo: Fe.pbe-spn-kjpaw_psl.0.2.1.UPF
     family: SSSP Precision v1.3.0
-    type: null
+    type: PAW
     moment: -0.5
   - label: O
     element: O
