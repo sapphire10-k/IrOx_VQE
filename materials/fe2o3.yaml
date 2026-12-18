@@ -1,0 +1,84 @@
+# Material spec for hematite, alpha-Fe2O3. This is the case that exercises
+# everything the rutile oxides do not: corundum prototype, antiferromagnetic
+# sublattices (two labels for one element), and DFT+U. Fill from sources you cite.
+
+name: fe2o3
+formula: Fe2O3
+description: Hematite, corundum structure, antiferromagnetic insulator, PBE+U on Fe 3d.
+
+structure:
+  prototype: corundum
+  spacegroup: 167                       # R-3c, hexagonal setting
+  cellpar: [5.0346, 5.0346, 13.7473, 90, 90, 120]
+  basis:
+    - {element: Fe, wyckoff: 12c, coords: [0.0, 0.0, null]}    # z_Fe from COD 9015964
+    - {element: O,  wyckoff: 18e, coords: [null, 0.0, 0.25]}   # x_O from COD 9015964
+  source:
+    citation: Finger and Hazen, J. Appl. Phys. 51, 5362 (1980), ambient pressure; COD entry 9015964
+    doi: 10.1063/1.327451
+  note: >
+    Experimental cell. For comparison, Naveas et al., iScience 26, 106033 (2023), Table 2, obtain
+    a = 5.064, c = 13.778 with PBEsol+U (OAO projectors, U = 5.13 eV) and a = 5.059, c = 13.801 with
+    NAO projectors (U = 4.06 eV); plain PBEsol gives a = 4.914, c = 13.612. Our vc-relax should land
+    in the +U range, not the plain one.
+
+pseudo_dir: inputs/pseudopotentials/upf
+species:
+  # Two labels for Fe so QE can hold opposite starting moments. Which atom gets
+  # which label is decided by the ordering rule below, not by this list.
+  - label: Fe1
+    element: Fe
+    pseudo: Fe.pbe-spn-kjpaw_psl.0.2.1.UPF          # same file for Fe1 and Fe2
+    family: SSSP Precision v1.3.0
+    type: null
+    moment: 0.5
+  - label: Fe2
+    element: Fe
+    pseudo: null
+    family: SSSP Precision v1.3.0
+    type: null
+    moment: -0.5
+  - label: O
+    element: O
+    pseudo: O.pbe-n-kjpaw_psl.0.1.UPF
+    family: SSSP Precision v1.3.0
+    type: PAW
+    moment: 0.0
+  - label: H
+    element: H
+    pseudo: H_ONCV_PBE-1.0.oncvpsp.upf
+    family: SSSP Precision v1.3.0
+    type: ONCV
+    moment: 0.0
+
+magnetism:
+  nspin: 2
+  ordering: afm_fe_layers_along_c   # named rule in the builder: assigns Fe1/Fe2 by Fe layer along c (the + + - - pattern); the rule does not exist yet
+  note: >
+    The ground state is the layered antiferromagnet. Until the labelling rule is written,
+    qe_inputs.labels_for_atoms will refuse to write an input for this spec, by design.
+
+hubbard:
+  projector: ortho-atomic
+  terms:
+    - {label: Fe1, manifold: 3d, U: 5.13}   # Naveas et al. 2023, self-consistent DFPT, OAO projectors, PBEsol; PBE will differ, recompute with hp.x later
+    - {label: Fe2, manifold: 3d, U: 5.13}
+surface:
+  miller: [0, 0, 1]                  # (0001) in hexagonal axes; (012) is the other common face
+  termination: null                  # named rule to be written; Fe-terminated and O-terminated both appear in the literature
+  repeat: [1, 1]
+  vacuum_A: 15.0
+  freeze: central_plane
+
+dft:
+  input_dft: PBE
+  ecutwfc: 90      # Ry, SSSP Precision recommendation for Fe; O (80/640) and H sit below it
+  ecutrho: 1080
+  occupations: smearing
+  smearing: mv
+  degauss: 0.01
+  conv_thr: 1.0d-8
+  mixing_beta: 0.2                   # AFM oxides converge more slowly; lower mixing is usual
+  vdw_corr: null
+  kspacing_bulk: 0.15
+  kspacing_slab: 0.17
