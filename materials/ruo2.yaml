@@ -55,8 +55,8 @@ surface:
 
 dft:
   input_dft: PBE
-  ecutwfc: null            # SSSP Precision recommendation for the Ru pseudopotential; take the max over species
-  ecutrho: null
+  ecutwfc: <max over Ru, O, H of the suggested wavefunction cutoff, Ry>
+  ecutrho: <max over Ru, O, H of the suggested density cutoff, Ry>
   occupations: smearing
   smearing: mv
   degauss: 0.02
