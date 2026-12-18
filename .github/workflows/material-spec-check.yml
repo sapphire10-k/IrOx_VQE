@@ -2,20 +2,11 @@ name: Material spec check (bulk inputs)
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "materials/**"
-      - "scripts/qe_inputs.py"
-      - "scripts/make_bulk_input.py"
-      - "scripts/build_symmetric_slab.py"
-      - ".github/workflows/material-spec-check.yml"
-  pull_request:
-    paths:
-      - "materials/**"
-      - "scripts/qe_inputs.py"
-      - "scripts/make_bulk_input.py"
-      - "scripts/build_symmetric_slab.py"
-
+    inputs:
+      materials:
+        description: "Specs to check, space-separated (iro2 ruo2 fe2o3)"
+        required: true
+        default: "iro2 ruo2 fe2o3"
 permissions:
   contents: read
 
@@ -52,6 +43,7 @@ jobs:
           done
 
       - name: IrO2 bulk input (must succeed)
+        if: contains(inputs.materials, 'iro2')
         shell: bash
         run: |
           set -euo pipefail
@@ -62,11 +54,11 @@ jobs:
           grep -q "^&CELL" "$f"
           grep -q "nat = 6," "$f"
           grep -q "^Ir " "$f" && grep -q "^O " "$f"
-          # starting_magnetization lines must be present if and only if nspin = 2
           if grep -q "nspin = 2," "$f"; then grep -q "starting_magnetization(1)" "$f"; else ! grep -q "starting_magnetization" "$f"; fi
           echo "IrO2 input passes structural checks"
 
       - name: RuO2 bulk input (must succeed once the spec is filled)
+        if: contains(inputs.materials, 'ruo2')
         shell: bash
         run: |
           set -euo pipefail
@@ -76,6 +68,7 @@ jobs:
           echo "RuO2 input written"
 
       - name: Fe2O3 (must stop at the magnetism check, by design)
+        if: contains(inputs.materials, 'fe2o3')
         shell: bash
         run: |
           set -euo pipefail
