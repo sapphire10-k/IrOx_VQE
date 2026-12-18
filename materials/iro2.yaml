@@ -46,7 +46,7 @@ species:
     moment: 0.0
 
 magnetism:
-  nspin: 2                   # spin-polarised, per the slab settings review (Tripathi 2025: ~0.2 eV shift on *O)
+  nspin: 1                   # 1 for nonmagnetic trial first, will change to 2 for spin-polarised, per the slab settings review (Tripathi 2025: ~0.2 eV shift on *O)
   ordering: none             # no imposed sublattice pattern; moments start on Ir and relax
 
 hubbard: null                # no DFT+U for Ir 5d
