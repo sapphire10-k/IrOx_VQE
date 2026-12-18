@@ -46,7 +46,7 @@ def find_nulls(obj, path=""):
 
 
 def require_filled(spec):
-    """Refuse a spec with null values in the blocks a bulk input needs."""
+    """Refuse a spec with null or placeholder values in the blocks a bulk input needs."""
     needed = {
         "structure.spacegroup": spec["structure"]["spacegroup"],
         "structure.cellpar": spec["structure"]["cellpar"],
@@ -58,10 +58,18 @@ def require_filled(spec):
     }
     if spec.get("hubbard"):
         needed["hubbard.terms[*].U"] = [t.get("U") for t in spec["hubbard"]["terms"]]
+
     missing = []
     for name, val in needed.items():
-        missing += [f"{name}{p[len('<root>'):] if p.startswith('<root>') else ('.' + p if p else '')}"
-                    for p in find_nulls(val)]
+        for p in find_nulls(val):
+            missing.append(name if p == "<root>" else f"{name}{p}")
+    for key in ("ecutwfc", "ecutrho", "kspacing_bulk"):
+        v = spec["dft"].get(key)
+        if isinstance(v, str):
+            missing.append(f"dft.{key} is text, not a number: {v!r}")
+    for i, s in enumerate(spec["species"]):
+        if isinstance(s["pseudo"], str) and ("<" in s["pseudo"] or " " in s["pseudo"]):
+            missing.append(f"species[{i}].pseudo looks like a placeholder: {s['pseudo']!r}")
     if missing:
         raise SystemExit("spec has unfilled fields, fill them from a cited source:\n  "
                          + "\n  ".join(missing))
