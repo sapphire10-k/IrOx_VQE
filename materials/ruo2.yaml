@@ -1,0 +1,67 @@
+# Material spec for rutile RuO2. Same prototype as IrO2, so the same builder
+# and termination rule apply. Fill the null fields from a source you cite.
+
+name: ruo2
+formula: RuO2
+description: Rutile ruthenium dioxide, nonmagnetic metallic oxide, PBE without Hubbard U.
+
+structure:
+  prototype: rutile
+  spacegroup: 136
+  cellpar: [null, null, null, 90, 90, 90]   # a, a, c in Angstrom
+  basis:
+    - {element: Ru, wyckoff: 2a, coords: [0.0, 0.0, 0.0]}
+    - {element: O,  wyckoff: 4f, coords: [null, null, 0.0]}   # u, u, 0
+  source:
+    citation: null        # Bolzan et al. 1997 (the IrO2 reference) also refines RuO2; the COD entry 1000058 gives u = 0.3053(1), take a and c from the paper
+    doi: null
+  note: >
+    Experimental parameters for the first bulk vc-relax. The relaxed values go in the
+    run's provenance JSON, not here.
+
+pseudo_dir: inputs/pseudopotentials/upf
+species:
+  - label: Ru
+    element: Ru
+    pseudo: null          # SSSP Precision v1.3.0 file for Ru, copy into inputs/pseudopotentials/upf
+    family: SSSP Precision v1.3.0
+    type: null
+    moment: 0.2
+  - label: O
+    element: O
+    pseudo: O.pbe-n-kjpaw_psl.0.1.UPF
+    family: SSSP Precision v1.3.0
+    type: PAW
+    moment: 0.0
+  - label: H
+    element: H
+    pseudo: H_ONCV_PBE-1.0.oncvpsp.upf
+    family: SSSP Precision v1.3.0
+    type: ONCV
+    moment: 0.0
+
+magnetism:
+  nspin: 1
+  ordering: none
+
+hubbard: null
+
+surface:
+  miller: [1, 1, 0]
+  termination: stoichiometric_rutile_110
+  repeat: [2, 2]
+  vacuum_A: 15.0
+  freeze: central_plane
+
+dft:
+  input_dft: PBE
+  ecutwfc: null            # SSSP Precision recommendation for the Ru pseudopotential; take the max over species
+  ecutrho: null
+  occupations: smearing
+  smearing: mv
+  degauss: 0.02
+  conv_thr: 1.0d-8
+  mixing_beta: 0.3
+  vdw_corr: null
+  kspacing_bulk: 0.15
+  kspacing_slab: 0.17
