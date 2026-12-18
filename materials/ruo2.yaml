@@ -23,7 +23,7 @@ pseudo_dir: inputs/pseudopotentials/upf
 species:
   - label: Ru
     element: Ru
-    pseudo: null          # SSSP Precision v1.3.0 file for Ru, copy into inputs/pseudopotentials/upf
+    pseudo: Ru_ONCV_PBE-1.0.oncvpsp.upf
     family: SSSP Precision v1.3.0
     type: null
     moment: 0.2
