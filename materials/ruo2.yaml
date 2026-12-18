@@ -25,7 +25,7 @@ species:
     element: Ru
     pseudo: Ru_ONCV_PBE-1.0.oncvpsp.upf
     family: SSSP Precision v1.3.0
-    type: null
+    type: ONCV
     moment: 0.2
   - label: O
     element: O
@@ -55,8 +55,8 @@ surface:
 
 dft:
   input_dft: PBE
-  ecutwfc: <max over Ru, O, H of the suggested wavefunction cutoff, Ry>
-  ecutrho: <max over Ru, O, H of the suggested density cutoff, Ry>
+  ecutwfc: 80
+  ecutrho: 640
   occupations: smearing
   smearing: mv
   degauss: 0.02
