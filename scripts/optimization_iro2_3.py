@@ -56,9 +56,11 @@ def analyze_all_results(outputs_dir: str):
             stem = _safe_stem(results_path.stem.replace("_results", ""))
 
         result = {}
-        for outk, ink in keymap.items():
-            if ink in data:
-                result[outk] = data[ink]
+        for outk, inkeys in keymap.items():
+            for ink in inkeys:
+                if ink in data:
+                    result[outk] = data[ink]
+                    break
 
         # Write per-structure summaries (no overwrites across different structures)
         opt_path = results_dir / f"optimization_{stem}.json"
