@@ -9,6 +9,9 @@ on:
       - "inputs/**"
       - "environment.yml"
       - ".github/workflows/example_run_all.yml"
+      - "!scripts/qe_inputs.py"
+      - "!scripts/make_bulk_input.py"
+      - "!scripts/build_symmetric_slab.py"
   push:
     branches: ["main"]
     paths:
@@ -17,6 +20,9 @@ on:
       - "inputs/**"
       - "environment.yml"
       - ".github/workflows/example_run_all.yml"
+      - "!scripts/qe_inputs.py"
+      - "!scripts/make_bulk_input.py"
+      - "!scripts/build_symmetric_slab.py"
 
 permissions:
   contents: read
