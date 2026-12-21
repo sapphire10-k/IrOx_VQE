@@ -7,9 +7,11 @@
 
 Construction (generalised from build_canonical_110_slab.py):
   1. Bulk cell from the spec (experimental) or from a relaxed pw.x output.
-  2. A z-periodic stack of --layers metal planes along the spec's Miller index
-     (ase.build.surface, periodic=True). --layers must be odd so a metal plane
-     sits at the centre.
+  2. A z-periodic stack of --layers + 1 metal planes along the spec's Miller
+     index (ase.build.surface, periodic=True; an even count is needed because
+     the rutile(110) lattice repeat is two planes), then the bottom plane and
+     its oxygens are removed, leaving an odd stack with a metal plane at the
+     centre.
   3. The stack is rolled through its periodic boundary in fine steps. Each
      candidate is judged on BOTH faces by the termination rule the spec names
      (the bottom face is judged by flipping z). The middle of the widest
@@ -116,6 +118,16 @@ def metal_planes(atoms, metal, tol=0.3):
     planes.append(float(np.mean(cur)))
     return planes
 
+def trim_bottom_plane(slab, metal, vacuum):
+    """Remove the lowest metal plane and the oxygens that belong to it (those
+    below the midpoint to the next plane), then re-centre in the vacuum."""
+    planes = metal_planes(slab, metal)
+    zcut = 0.5 * (planes[0] + planes[1])
+    keep = [i for i, a in enumerate(slab) if a.position[2] > zcut]
+    s = slab[keep]
+    s.center(vacuum=vacuum, axis=2)
+    return s
+
 
 def mirror_deviation(atoms, z0):
     """Max distance (A) from each atom to its best mirror partner about z0,
@@ -152,7 +164,7 @@ def main():
                    help="relaxed pw.x output (vc-relax); default is the spec's experimental cell")
     p.add_argument("--repeat", type=int, nargs=2, default=None, help="overrides surface.repeat")
     p.add_argument("--vacuum", type=float, default=None, help="A, overrides surface.vacuum_A")
-    p.add_argument("--scan-steps", type=int, default=96)
+    p.add_argument("--scan-steps", type=int, default=192)
     p.add_argument("--symmetry-tol", type=float, default=0.05, help="A")
     p.add_argument("--allow-asymmetric", action="store_true",
                    help="write even if the mirror check fails (records it in provenance)")
@@ -193,10 +205,10 @@ def main():
         bulk_origin = {"kind": "experimental", "source": spec["structure"].get("source")}
     bulk_cellpar = [float(x) for x in bulk.cell.cellpar()]
 
-    # 2. periodic stack
-    periodic = surface(bulk, miller, layers=args.layers, vacuum=None, periodic=True)
+    # 2. periodic stack, one plane taller than wanted (even count is periodic-valid)
+    periodic = surface(bulk, miller, layers=args.layers + 1, vacuum=None, periodic=True)
 
-    # 3. roll scan, both faces
+    # 3. roll scan on the even stack, both faces, then trim to odd
     rolls = np.linspace(0, 1, args.scan_steps, endpoint=False)
     passing = []
     for d in rolls:
@@ -208,14 +220,16 @@ def main():
         if bot_ok:
             passing.append(d)
     if not passing:
-        raise SystemExit("no roll passes the termination rule on both faces; "
-                         "inspect the stack (odd layers? right Miller index?) before proceeding")
+        raise SystemExit("no roll passes the termination rule on both faces of the even stack; "
+                         "inspect the stack (right Miller index? rule matches the prototype?)")
     roll, window = widest_window_midpoint(passing, args.scan_steps)
-    slab = build_candidate(periodic, roll, repeat, vacuum)
+    even_slab = build_candidate(periodic, roll, repeat, vacuum)
+    slab = trim_bottom_plane(even_slab, metal, vacuum)
     top_ok, top_report = rule(slab, spec)
     bot_ok, bot_report = rule(flipped(slab), spec)
-    assert top_ok and bot_ok, "final gate failed; refusing to write"
-
+    if not (top_ok and bot_ok):
+        raise SystemExit("final gate failed on the trimmed slab; refusing to write "
+                         f"(top {top_ok}, bottom {bot_ok})")
     # 4. symmetry about the central metal plane
     planes = metal_planes(slab, metal)
     if len(planes) != args.layers:
