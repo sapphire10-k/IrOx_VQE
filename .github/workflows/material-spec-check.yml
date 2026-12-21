@@ -84,6 +84,43 @@ jobs:
           echo "$out" | grep -q "labelling rule" || { echo "ERROR: fe2o3 failed for a different reason (see above)"; exit 1; }
           echo "Fe2O3 refused for the expected reason"
 
+      - name: Symmetric slabs, IrO2 at 5, 7, 9 layers (must succeed)
+        if: contains(inputs.materials, 'slab')
+        shell: bash
+        run: |
+          set -euo pipefail
+          for L in 5 7 9; do
+            micromamba run -n spec python scripts/build_symmetric_slab.py materials/iro2.yaml \
+              --layers $L --out-dir outputs/spec_check/slabs --write-relax-input
+          done
+          python3 - <<'EOF'
+          import json
+          for L, n in ((5, 120), (7, 168), (9, 216)):
+              p = json.load(open(f"outputs/spec_check/slabs/iro2_110_L{L}_2x2_provenance.json"))
+              assert p["n_atoms"] == n, (L, p["n_atoms"])
+              assert p["mirror_symmetric"], (L, p["mirror_max_deviation_A"])
+              assert p["bottom_face_passed"], L
+              assert len(p["metal_plane_z_A"]) == L, (L, p["metal_plane_z_A"])
+              print(f"L={L}: {n} atoms, {p['n_frozen']} frozen, window {p['roll']['window']}, mirror dev {p['mirror_max_deviation_A']:.4f} A")
+          EOF
+          grep -q "calculation = 'relax'" outputs/spec_check/slabs/iro2_110_L5_2x2_relax.in
+          grep -q "K_POINTS automatic" outputs/spec_check/slabs/iro2_110_L5_2x2_relax.in
+          grep -c " 0 0 0$" outputs/spec_check/slabs/iro2_110_L5_2x2_relax.in
+          echo "slab builds pass"
+
+      - name: Fe2O3 slab (must stop at the termination check, by design)
+        if: contains(inputs.materials, 'slab')
+        shell: bash
+        run: |
+          set +e
+          out=$(micromamba run -n spec python scripts/build_symmetric_slab.py materials/fe2o3.yaml --layers 5 --out-dir outputs/spec_check/slabs 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          [ $rc -ne 0 ] || { echo "ERROR: fe2o3 slab was written without a termination rule"; exit 1; }
+          echo "$out" | grep -q "labelling rule\|termination" || { echo "ERROR: failed for a different reason"; exit 1; }
+          echo "Fe2O3 slab refused for the expected reason"
+
       - name: Upload generated inputs
         if: always()
         uses: actions/upload-artifact@v4
