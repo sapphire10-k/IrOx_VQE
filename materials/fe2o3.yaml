@@ -67,7 +67,7 @@ surface:
   miller: [0, 0, 1]                  # (0001) in hexagonal axes; (012) is the other common face
   termination: null                  # named rule to be written; Fe-terminated and O-terminated both appear in the literature
   repeat: [1, 1]
-  vacuum_A: 15.0
+  vacuum_A: 7.5
   freeze: central_plane
 
 dft:
