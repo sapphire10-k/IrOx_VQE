@@ -50,7 +50,7 @@ surface:
   miller: [1, 1, 0]
   termination: stoichiometric_rutile_110
   repeat: [2, 2]
-  vacuum_A: 15.0
+  vacuum_A: 7.5
   freeze: central_plane
 
 dft:
