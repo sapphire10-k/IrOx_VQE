@@ -32,3 +32,4 @@ test_results/
 
 # local helper scripts
 run_batch_singleH.sh
+.DS_Store

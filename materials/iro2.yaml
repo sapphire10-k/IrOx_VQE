@@ -1,0 +1,72 @@
+# Material spec for rutile IrO2. Read by scripts/qe_inputs.py and the
+# bulk and slab builders. Facts about the oxide live here; facts about one
+# calculation (k-mesh, which atoms are free) live in the script arguments
+# and the provenance JSON each script writes.
+
+name: iro2
+formula: IrO2
+description: Rutile iridium dioxide, nonmagnetic metallic oxide, PBE without Hubbard U.
+
+structure:
+  prototype: rutile
+  spacegroup: 136            # P4_2/mnm
+  cellpar: [4.4983, 4.4983, 3.1544, 90, 90, 90]   # a, a, c in Angstrom
+  basis:
+    - {element: Ir, wyckoff: 2a, coords: [0.0, 0.0, 0.0]}
+    - {element: O,  wyckoff: 4f, coords: [0.3058, 0.3058, 0.0]}   # u = 0.3058
+  source:
+    citation: Bolzan, Fong, Kennedy and Howard, Acta Cryst. B53, 373 (1997), neutron powder diffraction
+    doi: 10.1107/S0108768197001468
+  note: >
+    These are the experimental lattice parameters used by build_canonical_110_slab.py.
+    The bulk vc-relax replaces them with the PBE-relaxed values for the slab build;
+    the relaxed bulk is recorded in its own provenance JSON, this file is not edited.
+
+# Species are labels. One label per element here because IrO2 is nonmagnetic.
+# An antiferromagnet would list two labels for the same element with opposite moments.
+pseudo_dir: inputs/pseudopotentials/upf
+species:
+  - label: Ir
+    element: Ir
+    pseudo: Ir.us.z_31.ld1.psl.v1.0.0-high.upf
+    family: SSSP Precision v1.3.0
+    type: ultrasoft
+    moment: 0.2              # starting_magnetization when nspin = 2; the SCF may quench it
+  - label: O
+    element: O
+    pseudo: O.pbe-n-kjpaw_psl.0.1.UPF
+    family: SSSP Precision v1.3.0
+    type: PAW
+    moment: 0.0
+  - label: H
+    element: H
+    pseudo: H_ONCV_PBE-1.0.oncvpsp.upf
+    family: SSSP Precision v1.3.0
+    type: ONCV
+    moment: 0.0
+
+magnetism:
+  nspin: 1                   # 1 for nonmagnetic trial first, will change to 2 for spin-polarised, per the slab settings review (Tripathi 2025: ~0.2 eV shift on *O)
+  ordering: none             # no imposed sublattice pattern; moments start on Ir and relax
+
+hubbard: null                # no DFT+U for Ir 5d
+
+surface:
+  miller: [1, 1, 0]
+  termination: stoichiometric_rutile_110   # named rule in the slab builder
+  repeat: [2, 2]
+  vacuum_A: 7.5
+  freeze: central_plane      # symmetric slab, central Ir plane held; faces free
+
+dft:
+  input_dft: PBE
+  ecutwfc: 80                # Ry, from the SSSP Precision recommendation in the manifest
+  ecutrho: 640
+  occupations: smearing
+  smearing: mv
+  degauss: 0.02
+  conv_thr: 1.0d-8
+  mixing_beta: 0.3
+  vdw_corr: null             # set to dft-d3 if the D3 choice is adopted; document either way
+  kspacing_bulk: 0.15        # 1/Angstrom
+  kspacing_slab: 0.17        # gives 3x6x1 on the (2x2) cell

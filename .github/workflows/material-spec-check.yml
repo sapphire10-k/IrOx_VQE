@@ -1,0 +1,130 @@
+name: Material spec check (bulk inputs)
+
+on:
+  workflow_dispatch:
+    inputs:
+      materials:
+        description: "Specs to check, space-separated (iro2 ruo2 fe2o3)"
+        required: true
+        default: "iro2 ruo2 fe2o3"
+permissions:
+  contents: read
+
+jobs:
+  spec-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install micromamba (ase + pyyaml only)
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          micromamba-version: "latest"
+          environment-name: spec
+          create-args: >-
+            -c conda-forge
+            python=3.11
+            numpy
+            ase
+            pyyaml
+
+      - name: Syntax check the new scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in scripts/qe_inputs.py scripts/make_bulk_input.py scripts/build_symmetric_slab.py; do
+            if [ -f "$f" ]; then
+              micromamba run -n spec python -m py_compile "$f" && echo "compiled $f"
+            else
+              echo "not present yet: $f"
+            fi
+          done
+
+      - name: IrO2 bulk input (must succeed)
+        if: contains(inputs.materials, 'iro2')
+        shell: bash
+        run: |
+          set -euo pipefail
+          micromamba run -n spec python scripts/make_bulk_input.py materials/iro2.yaml --out-dir outputs/spec_check
+          f=outputs/spec_check/iro2_bulk.in
+          echo "--- $f"; cat "$f"
+          grep -q "calculation = 'vc-relax'" "$f"
+          grep -q "^&CELL" "$f"
+          grep -q "nat = 6," "$f"
+          grep -q "^Ir " "$f" && grep -q "^O " "$f"
+          if grep -q "nspin = 2," "$f"; then grep -q "starting_magnetization(1)" "$f"; else ! grep -q "starting_magnetization" "$f"; fi
+          echo "IrO2 input passes structural checks"
+
+      - name: RuO2 bulk input (must succeed once the spec is filled)
+        if: contains(inputs.materials, 'ruo2')
+        shell: bash
+        run: |
+          set -euo pipefail
+          micromamba run -n spec python scripts/make_bulk_input.py materials/ruo2.yaml --out-dir outputs/spec_check
+          grep -q "nat = 6," outputs/spec_check/ruo2_bulk.in
+          grep -q "^Ru " outputs/spec_check/ruo2_bulk.in
+          echo "RuO2 input written"
+
+      - name: Fe2O3 (must stop at the magnetism check, by design)
+        if: contains(inputs.materials, 'fe2o3')
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          out=$(micromamba run -n spec python scripts/make_bulk_input.py materials/fe2o3.yaml --out-dir outputs/spec_check 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          if [ $rc -eq 0 ]; then
+            echo "ERROR: fe2o3 wrote an input but the Fe1/Fe2 labelling rule does not exist yet"
+            exit 1
+          fi
+          echo "$out" | grep -q "labelling rule" || { echo "ERROR: fe2o3 failed for a different reason (see above)"; exit 1; }
+          echo "Fe2O3 refused for the expected reason"
+
+      - name: Symmetric slabs, IrO2 at 5, 7, 9 layers (must succeed)
+        if: contains(inputs.materials, 'slab')
+        shell: bash
+        run: |
+          set -euo pipefail
+          for L in 5 7 9; do
+            micromamba run -n spec python scripts/build_symmetric_slab.py materials/iro2.yaml \
+              --layers $L --out-dir outputs/spec_check/slabs --write-relax-input
+          done
+          python3 - <<'EOF'
+          import json
+          for L, n in ((5, 120), (7, 168), (9, 216)):
+              p = json.load(open(f"outputs/spec_check/slabs/iro2_110_L{L}_2x2_provenance.json"))
+              assert p["n_atoms"] == n, (L, p["n_atoms"])
+              assert p["mirror_symmetric"], (L, p["mirror_max_deviation_A"])
+              assert p["bottom_face_passed"], L
+              assert len(p["metal_plane_z_A"]) == L, (L, p["metal_plane_z_A"])
+              print(f"L={L}: {n} atoms, {p['n_frozen']} frozen, window {p['roll']['window']}, mirror dev {p['mirror_max_deviation_A']:.4f} A")
+          EOF
+          grep -q "calculation = 'relax'" outputs/spec_check/slabs/iro2_110_L5_2x2_relax.in
+          grep -q "K_POINTS automatic" outputs/spec_check/slabs/iro2_110_L5_2x2_relax.in
+          grep -c " 0 0 0$" outputs/spec_check/slabs/iro2_110_L5_2x2_relax.in
+          echo "slab builds pass"
+
+      - name: Fe2O3 slab (must stop at the termination check, by design)
+        if: contains(inputs.materials, 'slab')
+        shell: bash
+        run: |
+          set +e
+          out=$(micromamba run -n spec python scripts/build_symmetric_slab.py materials/fe2o3.yaml --layers 5 --out-dir outputs/spec_check/slabs 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          [ $rc -ne 0 ] || { echo "ERROR: fe2o3 slab was written without a termination rule"; exit 1; }
+          echo "$out" | grep -q "labelling rule\|termination" || { echo "ERROR: failed for a different reason"; exit 1; }
+          echo "Fe2O3 slab refused for the expected reason"
+
+      - name: Upload generated inputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spec-check-inputs
+          path: outputs/spec_check/
+          if-no-files-found: warn
