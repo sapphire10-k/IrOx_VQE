@@ -21,10 +21,8 @@ Dated entries, newest at the bottom. Decisions are Manisha's; code is written by
 - Parked: pymatgen for the structure layer. Revisit with the hematite termination.
 - Pending (Manisha): HPC bulk vc-relax of IrO2; record QE version, module, cores, wall time, final a and c, pressure, BFGS steps here.
 
-### HPC record (fill in)
-- Cluster / scheduler:
-- QE version and module:
-- Bulk vc-relax: cores , -nk , wall time , BFGS steps , final a = , c = , P = kbar
-- Slab relax L5: cores , wall time , converged (y/n)
-- Slab relax L7:
-- Slab relax L9:
+### HPC record
+- Cluster: Imperial RCS (CX3 phase 2), login node login-bi, PBS Pro, run tree in $EPHEMERAL/iro2_rebuild/, venv ~/venv/irox on SciPy-bundle.
+- QE: PWSCF v7.5, module <from bulk.pbs line 8>.
+- 2026-12-21 bulk vc-relax IrO2, job 2738xx (second submission; 273814 failed on an unsubstituted module placeholder). select=1:ncpus=16:mpiprocs=16:mem=32gb, -nk 4, walltime requested 2 h, used 466 s. bfgs converged in 5 steps, 6 scf cycles plus final. Final cell a = 4.5243 A (+0.58% vs Bolzan 4.4983), c = 3.1792 A (+0.79% vs 3.1544), V = 65.08 A^3 (+1.95%). Final-basis pressure 1.40 kbar. nspin 1, PBE, 80/640 Ry, 10x10x14 mesh. Fermi energy 15.57 eV. u = 0.3084 (Bolzan 0.3058); Ir-O 1.974 and 2.010 A; rutile symmetry preserved.
+- Dry check on the login node before submission: pseudopotentials read, 86 electrons, cutoffs confirmed; "ibrav=0 with symmetry is DISCOURAGED" warning noted, harmless for bulk.
