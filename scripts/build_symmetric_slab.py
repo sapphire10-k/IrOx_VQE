@@ -258,6 +258,8 @@ def main():
     prov_path = out / f"{stem}_provenance.json"
 
     write(str(traj_path), slab)
+    cif_path = out / f"{stem}.cif"
+    write(str(cif_path), slab)
     pseudos = {s["element"]: s["pseudo"] for s in spec["species"]}
     write(str(in_path), slab, format="espresso-in", pseudopotentials=pseudos)
 
